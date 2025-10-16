@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='/style2.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="todo-card">
+        <h1>To-Do List</h1>
+
+        <!-- Add Task Form -->
+        <form action="/add" method="POST" class="task-form">
+          <div class="input-group">
+            <input
+              type="text"
+              name="task"
+              placeholder="Enter a new task..."
+              required
+            />
+            <button type="submit" class="add-btn">Add Task</button>
+          </div>
+        </form>
+
+        <!-- Task Statistics -->
+        <div class="stats">
+          {% set total_tasks = tasks|length %} {% set completed_tasks =
+          tasks|selectattr('completed')|list|length %}
+          <span
+            >Total: {{ total_tasks }} | Completed: {{ completed_tasks }}</span
+          >
+          {% if completed_tasks > 0 %}
+          <a href="/clear" class="clear-btn">Clear Completed</a>
+          {% endif %}
+        </div>
+
+        <!-- Task List -->
+        <div class="task-list">
+          {% if tasks %} {% for task in tasks %}
+          <div class="task-item {% if task.completed %}completed{% endif %}">
+            <span class="task-content">{{ task.content }}</span>
+            <div class="task-actions">
+              <a href="/toggle/{{ task.id }}" class="toggle-btn">
+                {% if task.completed %}Undo{% else %}Complete{% endif %}
+              </a>
+              <a
+                href="/delete/{{ task.id }}"
+                class="delete-btn"
+                onclick="return confirm('Are you sure you want to delete this task?')"
+              >
+                Delete
+              </a>
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <p class="no-tasks">No tasks yet. Add a task above!</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
